@@ -1,4 +1,4 @@
- import streamlit as st
+import streamlit as st
 import pandas as pd
 import os
 import networkx as nx
@@ -910,4 +910,6 @@ if st.button("አጠቃላይ መስመሩን፣ ሰፈሮቹን እና ርቀ�
         st.info("➔ ".join(path))
         
     except nx.NetworkXNoPath:
-        st.warning(f"ከ '{start_point}' እስከ '{end_point}' ያለው ቀጥተኛ የመንገድ ትስስር በዚህ መረብ ውስጥ አልተገኘም።")
+        st.warning(f"ከ '{start_point}' እስከ '{end_point}' ያለው ቀጥተኛ የመንገድ ትስስር በዚህ መረብ ውስጥ አልተገኘም።") 
+          
+    
