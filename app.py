@@ -71,83 +71,63 @@ else:
     st.warning(f"እባክዎ '{EXCEL_FILE}' ፋይል ውስጥ ትክክለኛ መረጃ መኖሩን ይዩ!")
 
 # ==========================================
-# የአዲስ አበባ ሰፈሮች፣ አጎራባች አካባቢዎች እና የኢትዮጵያ መስመሮች መረብ
+# የአዲስ አበባ ሰፈሮች እና አጎራባች አካባቢዎች መረብ (ለብቻው)
 # ==========================================
-addis_and_neighboring_edges = [
-    # --- የአዲስ አበባ ውስጣዊ ሰፈሮች እና የገላን/ቃሊቲ ኮሪደር ---
-    ("AMG Holdings - Gelan", "ቱሉ ዲምቱ", 12),
+addis_neighbor_edges = [
     ("AMG Holdings - Gelan", "ገላን ኮንዶሚኒየም / ገላን", 4),
+    ("AMG Holdings - Gelan", "ቱሉ ዲምቱ", 12),
+    ("AMG Holdings - Gelan", "ዱከም", 14),
+    ("AMG Holdings - Gelan", "ቢሾፍቱ", 20),
     ("ገላን ኮንዶሚኒየም / ገላን", "ቃሊቲ (አዲስ አበባ)", 14),
     ("ቱሉ ዲምቱ", "ቃሊቲ (አዲስ አበባ)", 10),
     ("ቃሊቲ (አዲስ አበባ)", "ሳሪስ (አዲስ አበባ)", 5),
     ("ቃሊቲ (አዲስ አበባ)", "ለቡ / ላፍቶ (አዲስ አበባ)", 6),
+    ("ቃሊቲ (አዲስ አበባ)", "አቃቂ", 5),
+    ("አቃቂ", "ዱከም", 17),
+    ("ዱከም", "ቢሾፍቱ", 10),
     ("ለቡ / ላፍቶ (አዲስ አበባ)", "ጀሞ (አዲስ አበባ)", 5),
     ("ጀሞ (አዲስ አበባ)", "ካራ ቆሬ / ሀና ማርያም (አዲስ አበባ)", 4),
+    ("ጀሞ (አዲስ አበባ)", "ሰበታ", 16),
+    ("ሰበታ", "ዓለም ገና", 5),
+    ("ዓለም ገና", "አዲስ አበባ", 19),
     ("ካራ ቆሬ / ሀና ማርያም (አዲስ አበባ)", "ሳሪስ (አዲስ አበባ)", 5),
     ("ሳሪስ (አዲስ አበባ)", "ቦሌ (አዲስ አበባ)", 8),
     ("ቦሌ (አዲስ አበባ)", "ሲኤምሲ / ጉርድ ሾላ (አዲስ አበባ)", 7),
     ("ሲኤምሲ / ጉርድ ሾላ (አዲስ አበባ)", "መገናኛ (አዲስ አበባ)", 4),
     ("መገናኛ (አዲስ አበባ)", "አያት / ታቦር (አዲስ አበባ)", 7),
     ("መገናኛ (አዲስ አበባ)", "አራት ኪሎ (አዲስ አበባ)", 7),
+    ("መገናኛ (አዲስ አበባ)", "ለገጣፎ", 10),
+    ("ለገጣፎ", "ሰንዳፋ", 6),
     ("አራት ኪሎ (አዲስ አበባ)", "ፒያሳ (አዲስ አበባ)", 3),
     ("ፒያሳ (አዲስ አበባ)", "መርካቶ (አዲስ አበባ)", 4),
-    ("ፒያሳ (አዲስ አበባ)", "ልደታ / 멕ሲኮ (አዲስ አበባ)", 4),
-    ("ልደታ / 멕ሲኮ (አዲስ አበባ)", "ለቡ / ላፍቶ (አዲስ አበባ)", 6),
+    ("ፒያሳ (አዲስ አበባ)", "ልደታ / ሜክሲኮ (አዲስ አበባ)", 4),
+    ("ልደታ / ሜክሲኮ (አዲስ አበባ)", "ለቡ / ላፍቶ (አዲስ አበባ)", 6),
     ("መርካቶ (አዲስ አበባ)", "አስኮ (አዲስ አበባ)", 6),
     ("አስኮ (አዲስ አበባ)", "ሽሮ ሜዳ / እንጦጦ (አዲስ አበባ)", 5),
+    ("አስኮ (አዲስ አበባ)", "ሱሉልታ", 22),
     ("ሽሮ ሜዳ / እንጦጦ (አዲስ አበባ)", "አራት ኪሎ (አዲስ አበባ)", 4),
+]
 
-    # --- አጎራባች ከተሞች እና አካባቢዎች ---
-    ("AMG Holdings - Gelan", "ዱከም", 14),
-    ("AMG Holdings - Gelan", "ቢሾፍቱ", 20),
-    ("ቃሊቲ (አዲስ አበባ)", "አቃቂ", 5),
+G_addis = nx.Graph()
+for u, v, w in addis_neighbor_edges:
+    G_addis.add_edge(u, v, weight=w)
+
+addis_locations = sorted(list(G_addis.nodes()))
+
+# ==========================================
+# የኢትዮጵያ አጠቃላይ የመንገድ መረብ (Road Network Graph)
+# ==========================================
+edges_with_distance = [
+    ("አዲስ አበባ", "ቃሊቲ", 15),
+    ("ቃሊቲ", "አቃቂ", 5),
     ("አቃቂ", "ዱከም", 17),
     ("ዱከም", "ቢሾፍቱ", 10),
     ("ቢሾፍቱ", "ሞጆ", 26),
+    ("ሞጆ", "AMG Holdings - Gelan", 15),
+    ("AMG Holdings - Gelan", "ቢሾፍቱ", 20),
+
     ("ሞጆ", "ቆቃ ኃ/እ/ማ/ቤት", 10),
     ("ቆቃ ኃ/እ/ማ/ቤት", "አዳማ", 15),
-
-    ("ጀሞ (አዲስ አበባ)", "ሰበታ", 16),
-    ("አዲስ አበባ", "ዓለም ገና", 19),
-    ("ዓለም ገና", "ሰበታ", 5),
-    ("ሰበታ", "ተፍኪ", 17),
-    ("ተፍኪ", "አዋሽ በሉ", 9),
-    ("አዋሽ በሉ", "ቱጁ", 6),
-    ("ቱጁ", "አስጎሪ", 6),
-    ("አስጎሪ", "አዋሽ ቡኢ", 10),
-    ("አዋሽ ቡኢ", "ቱሉ ቦሎ", 10),
-    ("ቱሉ ቦሎ", "ዳለላ", 20),
-    ("ዳለላ", "ወሊሶ", 14),
-
-    ("አስኮ (አዲስ አበባ)", "ሱሉልታ", 22),
-    ("አዲስ አበባ", "ሱሉልታ", 25),
-    ("ሱሉልታ", "ደብረ መገናኛ", 14),
-    ("ደብረ መገናኛ", "ሚንም", 1),
-    ("ሚንም", "ጎር", 16),
-    ("ጎር", "ዳቦር", 11),
-    ("ዳቦር", "መክቱራ", 11),
-    ("መክቱራ", "ሰላ", 6),
-    ("ሰላ", "ደብረ ጽጌ", 5),
-    ("ደብረ ጽጌ", "ሚጋል", 13),
-    ("ሚጋል", "ፍቼ", 11),
-
-    ("መገናኛ (አዲስ አበባ)", "ለገጣፎ", 10),
-    ("አዲስ አበባ (ደሴ)", "ለገጣፎ", 19),
-    ("ለገጣፎ", "ሰንዳፋ", 6),
-    ("ሰንዳፋ", "አንዳይ", 14),
-    ("አንዳይ", "ሰንዳፋ", 5),
-    ("ሰንዳፋ", "በኪ", 11),
-    ("በኪ", "አላልቱ", 8),
-    ("አላልቱ", "ፍቼ", 9),
-    ("ፍቼ", "ሐሙስ ገበያ", 6),
-    ("ሐሙስ ገበያ", "ሸና", 14),
-    ("ሸና", "ሰሞዶ", 7),
-    ("ሰሞዶ", "ጠያኪ", 11),
-    ("ጠያኪ", "መውጫ", 18),
-    ("መውጫ", "ጅሃር መገናኛ", 2),
-    ("ጅሃር መገናኛ", "ደብረ ብርሃን", 3),
-
-    # --- ዋና ዋና የክልል መስመሮች ---
     ("አዳማ", "ወለንጭቲ", 24),
     ("ወለንጭቲ", "መተሀራ", 71),
     ("መተሀራ", "አዋሽ ጣቢያ", 30),
@@ -280,6 +260,16 @@ addis_and_neighboring_edges = [
     ("ገላምሶ", "ቢልቢለቲ", 17),
     ("ቢልቢለቲ", "መቻራ", 21),
 
+    ("አዲስ አበባ", "ዓለም ገና", 19),
+    ("ዓለም ገና", "ሰበታ", 5),
+    ("ሰበታ", "ተፍኪ", 17),
+    ("ተፍኪ", "አዋሽ በሉ", 9),
+    ("አዋሽ በሉ", "ቱጁ", 6),
+    ("ቱጁ", "አስጎሪ", 6),
+    ("አስጎሪ", "አዋሽ ቡኢ", 10),
+    ("አዋሽ ቡኢ", "ቱሉ ቦሎ", 10),
+    ("ቱሉ ቦሎ", "ዳለላ", 20),
+    ("ዳለላ", "ወሊሶ", 14),
     ("ወሊሶ", "ባፉራ", 13),
     ("ባፉራ", "ገደር", 8),
     ("ገደር", "ወልቂጤ", 21),
@@ -471,6 +461,16 @@ addis_and_neighboring_edges = [
     ("አይሞባ", "ማራባ", 24),
     ("ማራባ", "ሰራባ", 7),
 
+    ("አዲስ አበባ", "ሱሉልታ", 25),
+    ("ሱሉልታ", "ደብረ መገናኛ", 14),
+    ("ደብረ መገናኛ", "ሚንም", 1),
+    ("ሚንም", "ጎር", 16),
+    ("ጎር", "ዳቦር", 11),
+    ("ዳቦር", "መክቱራ", 11),
+    ("መክቱራ", "ሰላ", 6),
+    ("ሰላ", "ደብረ ጽጌ", 5),
+    ("ደብረ ጽጌ", "ሚጋል", 13),
+    ("ሚጋል", "ፍቼ", 11),
     ("ፍቼ", "ደገም", 13),
     ("ደገም", "ገብረ ጉራቻ", 30),
     ("ገብረ ጉራቻ", "ቱሉ መልኪ", 14),
@@ -542,6 +542,20 @@ addis_and_neighboring_edges = [
     ("ደጀን", "ጠቅላይ መገናኛ", 8),
     ("ጠቅላይ መገናኛ", "የቱመን አባ", 11),
 
+    ("አዲስ አበባ (ደሴ)", "ለገጣፎ", 19),
+    ("ለገጣፎ", "ሰንዳፋ", 6),
+    ("ሰንዳፋ", "አንዳይ", 14),
+    ("አንዳይ", "ሰንዳፋ", 5),
+    ("ሰንዳፋ", "በኪ", 11),
+    ("በኪ", "አላልቱ", 8),
+    ("አላልቱ", "ፍቼ", 9),
+    ("ፍቼ", "ሐሙስ ገበያ", 6),
+    ("ሐሙስ ገበያ", "ሸና", 14),
+    ("ሸና", "ሰሞዶ", 7),
+    ("ሰሞዶ", "ጠያኪ", 11),
+    ("ጠያኪ", "መውጫ", 18),
+    ("መውጫ", "ጅሃር መገናኛ", 2),
+    ("ጅሃር መገናኛ", "ደብረ ብርሃን", 3),
     ("ደብረ ብርሃን", "አንኮበር መገናኛ", 16),
     ("አንኮበር መገናኛ", "ቀይት", 14),
     ("ቀይት", "ጉዶ በርት", 17),
@@ -641,45 +655,52 @@ addis_and_neighboring_edges = [
 ]
 
 G = nx.Graph()
-for u, v, w in addis_and_neighboring_edges:
+for u, v, w in edges_with_distance:
     G.add_edge(u, v, weight=w)
 
 all_locations = sorted(list(G.nodes()))
 
 # ==========================================
-# 4. የአዲስ አበባ ሰፈሮች እና አጎራባች አካባቢዎች ዝርዝር መመልከቻ
+# 4. የአዲስ አበባ ሰፈሮች እና አጎራባች አካባቢዎች (ለብቻው የተለየ ክፍል)
 # ==========================================
 st.markdown("---")
-st.title("🏙️ የአዲስ አበባ ሰፈሮች እና አጎራባች አካባቢዎች ዝርዝር")
+st.title("🏙️ የአዲስ አበባ ሰፈሮች እና አጎራባች አካባቢዎች (ለብቻው)")
 
-selected_area = st.selectbox(
-    "ሰፈር ወይም አካባቢ ይምረጡ (የሚገናኙትን አጎራባች ቦታዎች እና ርቀት ለማየት):",
-    all_locations,
-    index=all_locations.index("AMG Holdings - Gelan") if "AMG Holdings - Gelan" in all_locations else 0,
-    key="area_detail_selector"
-)
+c_a1, c_a2 = st.columns(2)
+with c_a1:
+    addis_origin = st.selectbox(
+        "የመነሻ ሰፈር / አካባቢ (አዲስ አበባ እና አጎራባች):",
+        addis_locations,
+        index=addis_locations.index("AMG Holdings - Gelan") if "AMG Holdings - Gelan" in addis_locations else 0,
+        key="addis_origin_sep"
+    )
+with c_a2:
+    addis_dest = st.selectbox(
+        "የመድረሻ ሰፈር / አካባቢ (አዲስ አበባ እና አጎራባች):",
+        addis_locations,
+        index=addis_locations.index("ቦሌ (አዲስ አበባ)") if "ቦሌ (አዲስ አበባ)" in addis_locations else min(1, len(addis_locations)-1),
+        key="addis_dest_sep"
+    )
 
-if selected_area:
-    area_gmaps_url = f"https://www.google.com/maps/search/?api=1&query={urllib.parse.quote(selected_area + ', Ethiopia')}"
-    st.markdown(f"### 📍 **{selected_area}** — [🗺️ በ Google Maps ላይ ይክፈቱ]({area_gmaps_url})")
+if st.button("የአዲስ አበባ / አጎራባች መስመር እና ርቀት አስላ", key="btn_addis_sep"):
+    try:
+        a_path = nx.shortest_path(G_addis, source=addis_origin, target=addis_dest, weight='weight')
+        a_dist = nx.shortest_path_length(G_addis, source=addis_origin, target=addis_dest, weight='weight')
+        st.success(f"✅ ከ **{addis_origin}** እስከ **{addis_dest}** ያለው ርቀት: **{a_dist} ኪ.ሜ**")
+        st.info("➔ ".join(a_path))
+    except nx.NetworkXNoPath:
+        st.warning("⚠️ በተመረጡት የአዲስ አበባ/አጎራባች ቦታዎች መካከል ቀጥተኛ ትስስር አልተገኘም።")
 
-    neighbors = list(G.neighbors(selected_area))
-    if neighbors:
-        neighbor_rows = []
-        for nb in sorted(neighbors):
-            dist_nb = G[selected_area][nb]['weight']
-            try:
-                dist_from_gelan = nx.shortest_path_length(G, source="AMG Holdings - Gelan", target=nb, weight='weight')
-            except Exception:
-                dist_from_gelan = None
-            neighbor_rows.append({
-                "አጎራባች / የሚገናኝ ቦታ": nb,
-                "ርቀት ከተመረጠው ቦታ (ኪ.ሜ)": dist_nb,
-                "ርቀት ከገላን (ኪ.ሜ)": dist_from_gelan if dist_from_gelan is not None else "N/A"
-            })
-        nb_df = pd.DataFrame(neighbor_rows).sort_values(by="ርቀት ከተመረጠው ቦታ (ኪ.ሜ)")
-        st.markdown("#### 🤝 በቀጥታ የሚገናኙ አጎራባች ሰፈሮች / ከተሞች:")
-        st.dataframe(nb_df, use_container_width=True, hide_index=True)
+neighbors_addis = list(G_addis.neighbors(addis_origin))
+if neighbors_addis:
+    nb_a_rows = []
+    for nb in sorted(neighbors_addis):
+        nb_a_rows.append({
+            "አጎራባች / የሚገናኝ ቦታ": nb,
+            "ርቀት ከተመረጠው (ኪ.ሜ)": G_addis[addis_origin][nb]['weight']
+        })
+    st.markdown(f"#### 🤝 ከ **{addis_origin}** ጋር በቀጥታ የሚገናኙ አጎራባች ቦታዎች:")
+    st.dataframe(pd.DataFrame(nb_a_rows).sort_values(by="ርቀት ከተመረጠው (ኪ.ሜ)"), use_container_width=True, hide_index=True)
 
 # ==========================================
 # 5. በነፃ የሚሰራ የቦታ ፍለጋ (OpenStreetMap) እና የ Google Maps ቀጥታ ሊንክ
@@ -736,103 +757,9 @@ for i in range(int(num_stops)):
     c1, c2 = st.columns([2, 1])
     with c1:
         default_stop_idx = min(i + 1, len(all_locations) - 1)
-        stop_loc = st.selectbox(f"ማቆሚያ #{i+1} ቦታ:", all_locations, index=default_stop_idx, key=f"dist_stop_loc_{i}")
-    with c2:
-        load_kg = st.number_input(f"ክብደት (በኪ.ግ - Kg):", min_value=0.0, value=0.0, step=50.0, key=f"dist_stop_kg_{i}")
+        stop_loc = st.selectbox(f"ማቆሚያ #{i+1
     
-    try:
-        dist_km = nx.shortest_path_length(G, source=origin_loc, target=stop_loc, weight='weight')
-        path_to_stop = " ➔ ".join(nx.shortest_path(G, source=origin_loc, target=stop_loc, weight='weight'))
-    except nx.NetworkXNoPath:
-        dist_km = float('inf')
-        path_to_stop = "ቀጥተኛ መንገድ አልተገኘም"
-
-    raw_stops.append({
-        "ማቆሚያ": stop_loc,
-        "ርቀት ከመነሻ (ኪ.ሜ)": dist_km,
-        "ክብደት (Kg)": load_kg,
-        "ክብደት (ኩንታል)": load_kg / 100.0,
-        "ክብደት (ቶን)": load_kg / 1000.0,
-        "የመንገድ መስመር": path_to_stop
-    })
-
-if raw_stops:
-    sorted_stops = sorted(raw_stops, key=lambda x: x["ርቀት ከመነሻ (ኪ.ሜ)"])
-    unloading_df = pd.DataFrame(sorted_stops)
-    unloading_df.insert(0, "የማውረጃ / ጉዞ ቅደም ተከተል", range(1, len(unloading_df) + 1))
-
-    total_kg = unloading_df["ክብደት (Kg)"].sum()
-    total_qtl = unloading_df["ክብደት (ኩንታል)"].sum()
-    total_ton = unloading_df["ክብደት (ቶን)"].sum()
-
-    m1, m2, m3 = st.columns(3)
-    m1.metric("ጠቅላላ ክብደት (Kg)", f"{total_kg:,.2f} Kg")
-    m2.metric("ጠቅላላ ክብደት (ኩንታል)", f"{total_qtl:,.2f} ኩንታል")
-    m3.metric("ጠቅላላ ክብደት (ቶን)", f"{total_ton:,.2f} ቶን")
-
-    if total_qtl > truck_capacity_qtl:
-        st.error(f"⚠️ ማስጠንቀቂያ፡ ጠቅላላው ጭነት ({total_qtl:,.2f} ኩንታል) ከመኪናው አቅም ({truck_capacity_qtl:,.2f} ኩንታል) በ **{total_qtl - truck_capacity_qtl:,.2f} ኩንታል** በልጧል!")
-    else:
-        st.success(f"✅ ክብደቱ በመኪናው አቅም ልክ ነው (ቀሪ ቦታ: {truck_capacity_qtl - total_qtl:,.2f} ኩንታል)።")
-
-    st.markdown("#### 🚚 በመንገድ ርቀት የተደረደረ የማውረጃ ቅደም ተከተል (ከቅርብ ወደ ሩቅ):")
-    st.dataframe(unloading_df, use_container_width=True, hide_index=True)
-
-    st.markdown("#### 🏗️ የመጋዘን የመጫኛ ቅደም ተከተል (LIFO - ሩቅ የሆነው መጀመሪያ ይጫናል፣ ቅርብ ያለው መጨረሻ በበር አካባቢ):")
-    loading_df = unloading_df.iloc[::-1].drop(columns=["የማውረጃ / ጉዞ ቅደም ተከተል"]).copy()
-    loading_df.insert(0, "የመጫኛ ቅደም ተከተል", range(1, len(loading_df) + 1))
-    st.dataframe(loading_df, use_container_width=True, hide_index=True)
-
-# ==========================================
-# 7. ፈጣን የኩንታል እና ቶን ማስያዣ (Quick Weight Converter)
-# ==========================================
-st.markdown("---")
-st.subheader("⚖️ ፈጣን የጭነት ክብደት ማስያዣ (Kg ➔ ኩንታል / ቶን)")
-quick_kg = st.number_input("የጭነቱን ክብደት በኪሎ ግራም (Kg) ያስገቡ:", min_value=0.0, value=1000.0, step=100.0, key="quick_calc")
-q1, q2 = st.columns(2)
-q1.metric("ኩንታል (Quintal)", f"{quick_kg / 100:,.2f} ኩንታል")
-q2.metric("ቶን (Ton)", f"{quick_kg / 1000:,.2f} ቶን")
-
-# ==========================================
-# 8. የድርጅት ሎኬሽን (AMG Holdings Gelan) እና የርቀት መፈለጊያ
-# ==========================================
-st.markdown("---")
-st.title("🏢 የድርጅት ሎኬሽን (AMG Holdings - Gelan) እና የጉዞ መስመር መቆጣጠሪያ")
-
-st.markdown("### 📍 የድርጅቱ መገኛ (AMG Holdings Industry Park - Gelan)")
-st.markdown("[🗺️ የ AMG Holdings Gelan ሎኬሽን በ Google Maps ለመክፈት እዚህ ይጫኑ](https://www.google.com/maps/place//data=!4m2!3m1!19sChIJKQJqLAB5SxYR0u9ih_8JK5Q)")
-
-st.markdown("### 🛣️ ከየትኛውም ሰፈር ወይም ከተማ እስከ መድረሻ ያለው ርቀት እና ማቆሚያዎች")
-col_start, col_end = st.columns(2)
-with col_start:
-    start_point = st.selectbox("መነሻ (ሰፈር ወይም ከተማ):", all_locations, index=all_locations.index("AMG Holdings - Gelan") if "AMG Holdings - Gelan" in all_locations else 0, key="start_route_all")
-with col_end:
-    end_point = st.selectbox("ድረሻ (መድረሻ ሎኬሽን):", all_locations, index=all_locations.index("ሀዋሳ") if "ሀዋሳ" in all_locations else min(1, len(all_locations)-1), key="end_route_all")
-
-if st.button("አጠቃላይ መስመሩን፣ ሰፈሮቹን እና ርቀት ፈልግ"):
-    try:
-        path = nx.shortest_path(G, source=start_point, target=end_point, weight='weight')
-        total_distance = nx.shortest_path_length(G, source=start_point, target=end_point, weight='weight')
+    
+    
+    
         
-        st.success(f"✅ ከ **{start_point}** እስከ **{end_point}** ያለው ጠቅላላ ርቀት: **{total_distance} ኪ.ሜ (Km)**")
-        
-        st.markdown("#### 📍 በመንገዱ ላይ የሚያልፉ ሰፈሮች፣ ማቆሚያዎች እና የክፍል ርቀቶች:")
-        
-        for i in range(len(path) - 1):
-            u = path[i]
-            v = path[i+1]
-            dist = G[u][v]['weight']
-            if i == 0:
-                st.markdown(f"🟢 **1. መነሻ:** {u}")
-            st.markdown(f"👉 ከ **{u}** ➔ **{v}** (የክፍል ርቀት: **{dist} ኪ.ሜ**)")
-            if i == len(path) - 2:
-                st.markdown(f"🏁 **መድረሻ:** {v}")
-                
-        st.info("➔ ".join(path))
-        
-    except nx.NetworkXNoPath:
-        st.warning(f"⚠️ ከ '{start_point}' እስከ '{end_point}' ያለው ቀጥተኛ የመንገድ ትስስር በዚህ መረብ ውስጥ አልተገኘም።")
-    
-    
-    
-    
