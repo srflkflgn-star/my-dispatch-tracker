@@ -4,6 +4,7 @@ import os
 import networkx as nx
 import urllib.parse
 import requests
+import difflib
 
 st.set_page_config(page_title="የዕለት ስምሪት እና ሎጂስቲክስ አስተዳደር", page_icon="🚚", layout="wide")
 
@@ -661,195 +662,14 @@ for u, v, w in edges_with_distance:
 all_locations = sorted(list(G.nodes()))
 
 # ==========================================
-# 4. የአዲስ አበባ ሰፈሮች እና አጎራባች አካባቢዎች (ለብቻው የተለየ ክፍል)
+# 4. የአዲስ አበባ እና አጎራባች — የምትጭንባቸውን ቦታዎች በጽሁፍ ስትጽፍ ከቅርብ ወደ ሩቅ የሚሰጥ
 # ==========================================
 st.markdown("---")
-st.title("🏙️ የአዲስ አበባ ሰፈሮች እና አጎራባች አካባቢዎች (ለብቻው)")
+st.title("🏙️ የአዲስ አበባና አጎራባች — የመውረጃ ቅደም ተከተል (ከቅርብ ወደ ሩቅ)")
 
-c_a1, c_a2 = st.columns(2)
-with c_a1:
-    addis_origin = st.selectbox(
-        "የመነሻ ሰፈር / አካባቢ (አዲስ አበባ እና አጎራባች):",
-        addis_locations,
-        index=addis_locations.index("AMG Holdings - Gelan") if "AMG Holdings - Gelan" in addis_locations else 0,
-        key="addis_origin_sep"
-    )
-with c_a2:
-    addis_dest = st.selectbox(
-        "የመድረሻ ሰፈር / አካባቢ (አዲስ አበባ እና አጎራባች):",
-        addis_locations,
-        index=addis_locations.index("ቦሌ (አዲስ አበባ)") if "ቦሌ (አዲስ አበባ)" in addis_locations else min(1, len(addis_locations)-1),
-        key="addis_dest_sep"
-    )
+a_origin_default = addis_locations.index("AMG Holdings - Gelan") if "AMG Holdings - Gelan" in addis_locations else 0
+a_origin = st.selectbox("የመነሻ ቦታ (አዲስ አበባ / አጎራባች):", addis_locations, index=a_origin_default, key="a_origin_text_order")
 
-if st.button("የአዲስ አበባ / አጎራባች መስመር እና ርቀት አስላ", key="btn_addis_sep"):
-    try:
-        a_path = nx.shortest_path(G_addis, source=addis_origin, target=addis_dest, weight='weight')
-        a_dist = nx.shortest_path_length(G_addis, source=addis_origin, target=addis_dest, weight='weight')
-        st.success(f"✅ ከ **{addis_origin}** እስከ **{addis_dest}** ያለው ርቀት: **{a_dist} ኪ.ሜ**")
-        st.info("➔ ".join(a_path))
-    except nx.NetworkXNoPath:
-        st.warning("⚠️ በተመረጡት የአዲስ አበባ/አጎራባች ቦታዎች መካከል ቀጥተኛ ትስስር አልተገኘም።")
-
-neighbors_addis = list(G_addis.neighbors(addis_origin))
-if neighbors_addis:
-    nb_a_rows = []
-    for nb in sorted(neighbors_addis):
-        nb_a_rows.append({
-            "አጎራባች / የሚገናኝ ቦታ": nb,
-            "ርቀት ከተመረጠው (ኪ.ሜ)": G_addis[addis_origin][nb]['weight']
-        })
-    st.markdown(f"#### 🤝 ከ **{addis_origin}** ጋር በቀጥታ የሚገናኙ አጎራባች ቦታዎች:")
-    st.dataframe(pd.DataFrame(nb_a_rows).sort_values(by="ርቀት ከተመረጠው (ኪ.ሜ)"), use_container_width=True, hide_index=True)
-
-# ==========================================
-# 5. በነፃ የሚሰራ የቦታ ፍለጋ (OpenStreetMap) እና የ Google Maps ቀጥታ ሊንክ
-# ==========================================
-st.markdown("---")
-st.title("🗺️ በነፃ የሚሰራ የቦታ መፈለጊያ እና የ Google Maps ቀጥታ ሊንክ")
-
-place_query = st.text_input(
-    "የአዲስ አበባ ሰፈር ወይም የክልል ከተማ ስም ያስገቡ (ለምሳሌ፦ ቦሌ፣ መርካቶ፣ ገላን፣ ሀዋሳ፣ ደሴ):",
-    placeholder="ለምሳሌ፦ Bole Addis Ababa ወይም ሀዋሳ"
-)
-
-if place_query.strip():
-    encoded_query = urllib.parse.quote(place_query.strip())
-    gmaps_search_url = f"https://www.google.com/maps/search/?api=1&query={encoded_query}"
-    st.markdown(f"### 🔗 [በ Google Maps ላይ '{place_query.strip()}' ለመክፈት እዚህ ይጫኑ]({gmaps_search_url})")
-
-    try:
-        headers = {"User-Agent": "DispatchTrackerApp/1.0 (ethiopia-logistics)"}
-        url = f"https://nominatim.openstreetmap.org/search?q={urllib.parse.quote(place_query.strip() + ', Ethiopia')}&format=json&limit=1"
-        resp = requests.get(url, headers=headers, timeout=6)
-        if resp.status_code == 200 and resp.json():
-            data = resp.json()[0]
-            lat = data.get("lat")
-            lon = data.get("lon")
-            display_name = data.get("display_name")
-            st.success(f"📍 የተገኘ ቦታ (OpenStreetMap): **{display_name}**")
-            st.write(f"ኬክሮስ እና ኬንትሮስ (Lat, Lon): `{lat}, {lon}`")
-            st.map(pd.DataFrame({"lat": [float(lat)], "lon": [float(lon)]}))
-        else:
-            st.info("ℹ️ በ OpenStreetMap ዳታቤዝ ውስጥ ዝርዝር መጋጠሚያ ባይገኝም፣ ከላይ ያለውን የ **Google Maps ሊንክ** ተጭነው በቀጥታ በ Google Maps ማየት ይችላሉ።")
-    except Exception:
-        st.info("ℹ️ የኢንተርኔት ወይም የካርታ አገልግሎት ጊዜያዊ ቢሆንም፣ ከላይ ያለውን የ **Google Maps ሊንክ** ተጭነው በቀጥታ በ Google Maps ማየት ይችላሉ።")
-
-# ==========================================
-# 6. በመንገድ ርቀት የተደረደረ የብዙ ማቆሚያዎች (Multi-Stop) እና የአጫጫን ቅደም ተከተል (LIFO)
-# ==========================================
-st.markdown("---")
-st.title("📦 በመንገድ ርቀት የሚደረደር የጭነት እና የአጫጫን ቅደም ተከተል (Distance-Based Multi-Stop & LIFO)")
-
-col_t1, col_t2, col_t3 = st.columns(3)
-with col_t1:
-    default_origin_idx = all_locations.index("AMG Holdings - Gelan") if "AMG Holdings - Gelan" in all_locations else 0
-    origin_loc = st.selectbox("የመጫኛ / መነሻ ቦታ:", all_locations, index=default_origin_idx, key="origin_dist_planner")
-with col_t2:
-    truck_capacity_qtl = st.number_input("የተመደበው መኪና አቅም (በኩንታል):", min_value=1.0, value=100.0, step=5.0, key="cap_dist_planner")
-with col_t3:
-    num_stops = st.number_input("የማቆሚያዎች ብዛት:", min_value=1, max_value=15, value=3, step=1, key="stops_dist_planner")
-
-st.markdown("#### 📍 ማቆሚያዎቹን እና የጭነት ክብደታቸውን ያስገቡ (ቅደም ተከተሉ በርቀት በራሱ ይደረደራል):")
-
-raw_stops = []
-for i in range(int(num_stops)):
-    c1, c2 = st.columns([2, 1])
-    with c1:
-        default_stop_idx = min(i + 1, len(all_locations) - 1)
-        stop_loc = st.selectbox(f"ማቆሚያ #{i+1} ቦታ:", all_locations, index=default_stop_idx, key=f"dist_stop_loc_{i}")
-    with c2:
-        load_kg = st.number_input(f"ክብደት (በኪ.ግ - Kg):", min_value=0.0, value=0.0, step=50.0, key=f"dist_stop_kg_{i}")
-    
-    try:
-        dist_km = nx.shortest_path_length(G, source=origin_loc, target=stop_loc, weight='weight')
-        path_to_stop = " ➔ ".join(nx.shortest_path(G, source=origin_loc, target=stop_loc, weight='weight'))
-    except nx.NetworkXNoPath:
-        dist_km = float('inf')
-        path_to_stop = "ቀጥተኛ መንገድ አልተገኘም"
-
-    raw_stops.append({
-        "ማቆሚያ": stop_loc,
-        "ርቀት ከመነሻ (ኪ.ሜ)": dist_km,
-        "ክብደት (Kg)": load_kg,
-        "ክብደት (ኩንታል)": load_kg / 100.0,
-        "ክብደት (ቶን)": load_kg / 1000.0,
-        "የመንገድ መስመር": path_to_stop
-    })
-
-if raw_stops:
-    sorted_stops = sorted(raw_stops, key=lambda x: x["ርቀት ከመነሻ (ኪ.ሜ)"])
-    unloading_df = pd.DataFrame(sorted_stops)
-    unloading_df.insert(0, "የማውረጃ / ጉዞ ቅደም ተከተል", range(1, len(unloading_df) + 1))
-
-    total_kg = unloading_df["ክብደት (Kg)"].sum()
-    total_qtl = unloading_df["ክብደት (ኩንታል)"].sum()
-    total_ton = unloading_df["ክብደት (ቶን)"].sum()
-
-    m1, m2, m3 = st.columns(3)
-    m1.metric("ጠቅላላ ክብደት (Kg)", f"{total_kg:,.2f} Kg")
-    m2.metric("ጠቅላላ ክብደት (ኩንታል)", f"{total_qtl:,.2f} ኩንታል")
-    m3.metric("ጠቅላላ ክብደት (ቶን)", f"{total_ton:,.2f} ቶን")
-
-    if total_qtl > truck_capacity_qtl:
-        st.error(f"⚠️ ማስጠንቀቂያ፡ ጠቅላላው ጭነት ({total_qtl:,.2f} ኩንታል) ከመኪናው አቅም ({truck_capacity_qtl:,.2f} ኩንታል) በ **{total_qtl - truck_capacity_qtl:,.2f} ኩንታል** በልጧል!")
-    else:
-        st.success(f"✅ ክብደቱ በመኪናው አቅም ልክ ነው (ቀሪ ቦታ: {truck_capacity_qtl - total_qtl:,.2f} ኩንታል)።")
-
-    st.markdown("#### 🚚 በመንገድ ርቀት የተደረደረ የማውረጃ ቅደም ተከተል (ከቅርብ ወደ ሩቅ):")
-    st.dataframe(unloading_df, use_container_width=True, hide_index=True)
-
-    st.markdown("#### 🏗️ የመጋዘን የመጫኛ ቅደም ተከተል (LIFO - ሩቅ የሆነው መጀመሪያ ይጫናል፣ ቅርብ ያለው መጨረሻ በበር አካባቢ):")
-    loading_df = unloading_df.iloc[::-1].drop(columns=["የማውረጃ / ጉዞ ቅደም ተከተል"]).copy()
-    loading_df.insert(0, "የመጫኛ ቅደም ተከተል", range(1, len(loading_df) + 1))
-    st.dataframe(loading_df, use_container_width=True, hide_index=True)
-
-# ==========================================
-# 7. ፈጣን የኩንታል እና ቶን ማስያዣ (Quick Weight Converter)
-# ==========================================
-st.markdown("---")
-st.subheader("⚖️ ፈጣን የጭነት ክብደት ማስያዣ (Kg ➔ ኩንታል / ቶን)")
-quick_kg = st.number_input("የጭነቱን ክብደት በኪሎ ግራም (Kg) ያስገቡ:", min_value=0.0, value=1000.0, step=100.0, key="quick_calc")
-q1, q2 = st.columns(2)
-q1.metric("ኩንታል (Quintal)", f"{quick_kg / 100:,.2f} ኩንታል")
-q2.metric("ቶን (Ton)", f"{quick_kg / 1000:,.2f} ቶን")
-
-# ==========================================
-# 8. የድርጅት ሎኬሽን (AMG Holdings Gelan) እና የርቀት መፈለጊያ
-# ==========================================
-st.markdown("---")
-st.title("🏢 የድርጅት ሎኬሽን (AMG Holdings - Gelan) እና የጉዞ መስመር መቆጣጠሪያ")
-
-st.markdown("### 📍 የድርጅቱ መገኛ (AMG Holdings Industry Park - Gelan)")
-st.markdown("[🗺️ የ AMG Holdings Gelan ሎኬሽን በ Google Maps ለመክፈት እዚህ ይጫኑ](https://www.google.com/maps/place//data=!4m2!3m1!19sChIJKQJqLAB5SxYR0u9ih_8JK5Q)")
-
-st.markdown("### 🛣️ ከየትኛውም ሰፈር ወይም ከተማ እስከ መድረሻ ያለው ርቀት እና ማቆሚያዎች")
-col_start, col_end = st.columns(2)
-with col_start:
-    start_point = st.selectbox("መነሻ (ሰፈር ወይም ከተማ):", all_locations, index=all_locations.index("AMG Holdings - Gelan") if "AMG Holdings - Gelan" in all_locations else 0, key="start_route_all")
-with col_end:
-    end_point = st.selectbox("ድረሻ (መድረሻ ሎኬሽን):", all_locations, index=all_locations.index("ሀዋሳ") if "ሀዋሳ" in all_locations else min(1, len(all_locations)-1), key="end_route_all")
-
-if st.button("አጠቃላይ መስመሩን፣ ሰፈሮቹን እና ርቀት ፈልግ"):
-    try:
-        path = nx.shortest_path(G, source=start_point, target=end_point, weight='weight')
-        total_distance = nx.shortest_path_length(G, source=start_point, target=end_point, weight='weight')
-        
-        st.success(f"✅ ከ **{start_point}** እስከ **{end_point}** ያለው ጠቅላላ ርቀት: **{total_distance} ኪ.ሜ (Km)**")
-        
-        st.markdown("#### 📍 በመንገዱ ላይ የሚያልፉ ሰፈሮች፣ ማቆሚያዎች እና የክፍል ርቀቶች:")
-        
-        for i in range(len(path) - 1):
-            u = path[i]
-            v = path[i+1]
-            dist = G[u][v]['weight']
-            if i == 0:
-                st.markdown(f"🟢 **1. መነሻ:** {u}")
-            st.markdown(f"👉 ከ **{u}** ➔ **{v}** (የክፍል ርቀት: **{dist} ኪ.ሜ**)")
-            if i == len(path) - 2:
-                st.markdown(f"🏁 **መድረሻ:** {v}")
-                
-        st.info("➔ ".join(path))
-        
-    except nx.NetworkXNoPath:
-        st.warning(f"⚠️ ከ '{start_point}' እስከ '{end_point}' ያለው ቀጥተኛ የመንገድ ትስስር በዚህ መረብ ውስጥ አልተገኘም።")
+typed_places_input = st.text_area(
+    "የምትጭንባቸውን / የምትደርስባቸውን የአዲስ አበባ ሰፈሮች ወይም አጎራባች ቦታዎች በኮማ (,) ወይም በአዲስ መስመር (Enter) ጽፈህ አስገባ፦",
+    placeholder="ለምሳሌ፦ ቦሌ፣ መርካቶ፣ ቃሊቲ፣ ሱሉልታ፣ ዱከም፣
