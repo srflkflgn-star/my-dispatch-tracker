@@ -1,4 +1,4 @@
- import streamlit as st
+import streamlit as st
 import pandas as pd
 import os
 import urllib.parse
@@ -370,4 +370,4 @@ if place_query.strip():
         else:
             st.info("ℹ️ በ OpenStreetMap ውስጥ ዝርዝር ባይገኝም፣ ከላይ ያለውን የ **Google Maps ሊንክ** ተጭነው ማየት ይችላሉ።")
     except Exception:
-        st.info("ℹ️ የካርታ አገልግሎት ጊዜያዊ ቢሆንም፣ ከላይ ያለውን የ **Google Maps ሊንክ** ተጭነው በቀጥታ በ Google Maps ማየት ይችላሉ።")            
+        st.info("ℹ️ የካርታ አገልግሎት ጊዜያዊ ቢሆንም፣ ከላይ ያለውን የ **Google Maps ሊንክ** ተጭነው በቀጥታ በ Google Maps ማየት ይችላሉ።")             
