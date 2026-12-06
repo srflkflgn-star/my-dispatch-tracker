@@ -2116,3 +2116,12 @@ if place_query.strip():
         st.map(pd.DataFrame({"lat": [float(lat)], "lon": [float(lon)]}))
     else:
         st.info("ℹ️ በ OpenStreetMap ውስጥ ዝርዝር ባይገኝም፣ ከላይ ያለውን የ **Google Maps ሊንክ** ተጭነው ማየት ይችላሉ።")
+
+                
+    
+
+
+
+    
+
+
