@@ -2114,8 +2114,8 @@ if place_query.strip():
         st.success(f"📍 የተገኘ የጂፒኤስ መገኛ (OpenStreetMap): **{display_name}**")
         st.write(f"ኬክሮስ እና ኬንትሮስ (Lat, Lon): `{lat}, {lon}`")
         st.map(pd.DataFrame({"lat": [float(lat)], "lon": [float(lon)]}))
-    else:
-        st.info("ℹ️ በ OpenStreetMap ውስጥ ዝርዝር ባይገኝም፣ ከላይ ያለውን የ **Google Maps ሊንክ** ተጭነው ማየት ይችላሉ።")
+
+    
 
                 
     
