@@ -72,7 +72,7 @@ else:
     st.warning(f"እባክዎ '{EXCEL_FILE}' ፋይል ውስጥ ትክክለኛ መረጃ መኖሩን ይዩ!")
 
 # ==========================================
-# የሁሉም ክፍለ ከተሞች ሰፈሮች እና የአጎራባች ከተሞች ሰፈሮች ጂፒኤስ መጋጠሚያዎች (GPS Coordinates)
+# የአዲስ አበባ ሰፈሮች እና የአጎራባች ከተሞች ሰፈሮች (ቡራዩ፣ ዱከም፣ ቢሾፍቱ፣ ሆለታ፣ ሱሉልታ፣ ለገጣፎ፣ ሰንዳፋ ወዘተ.) ጂፒኤስ መጋጠሚያዎች
 # ==========================================
 GPS_LOCATIONS = {
     # --- ንፋስ ስልክ ላፍቶ ክ/ከተማ & ገላን / ቃሊቲ ---
@@ -163,30 +163,56 @@ GPS_LOCATIONS = {
     "ኮተቤ": (9.0350, 38.8450),
     "ካራ": (9.0380, 38.8620),
 
-    # --- አቃቂ፣ ዱከም (ሰፈሮቹ) እና ቢሾፍቱ (ሰፈሮቹ) ---
+    # --- አቃቂ እና ዱከም ውስጥ ያሉ ሰፈሮች ---
     "አቃቂ": (8.8750, 38.7950),
     "ዱከም": (8.7950, 38.8950),
     "ዱከም ማዕከል": (8.7980, 38.8920),
     "ዱከም ኢንዱስትሪ ዞን": (8.8060, 38.8840),
     "ዱከም ገብርኤል": (8.7910, 38.9010),
+    "ዱከም ጎጀብ / መውጫ": (8.7820, 38.9120),
+
+    # --- ቢሾፍቱ ውስጥ ያሉ ሰፈሮች ---
     "ቢሾፍቱ": (8.7525, 38.9785),
     "ቢሾፍቱ ማዕከል": (8.7540, 38.9760),
     "ቢሾፍቱ ባቦጋያ": (8.7820, 38.9980),
     "ቢሾፍቱ ሐይቅ (ሆራ)": (8.7420, 38.9860),
     "ቢሾፍቱ ገብርኤል": (8.7460, 38.9680),
     "ቢሾፍቱ ኢንዱስትሪ / ቃሉ መስመር": (8.7360, 38.9620),
+    "ቢሾፍቱ ቁሪ / መግቢያ": (8.7680, 38.9580),
 
-    # --- ቡራዩ፣ ለገጣፎ፣ ሰንዳፋ፣ ሱሉልታ፣ ጎሐ ጽዮን፣ ሰበታ፣ ዓለም ገና፣ አምቦ፣ ሞጆ፣ አዳማ ---
+    # --- ቡራዩ ውስጥ ያሉ ሰፈሮች ---
     "ቡራዩ": (9.0320, 38.6520),
     "ቡራዩ ማዕከል": (9.0350, 38.6500),
     "ቡራዩ ገፈርሳ": (9.0550, 38.6450),
+    "ቡራዩ ኬላ / ገላን ጉራ": (9.0240, 38.6620),
+    "ቡራዩ መልካ ገፈርሳ": (9.0480, 38.6380),
+
+    # --- ሆለታ ውስጥ ያሉ ሰፈሮች ---
+    "ሆለታ": (9.0610, 38.5020),
+    "ሆለታ ማዕከል": (9.0620, 38.5000),
+    "ሆለታ ገብርኤል": (9.0680, 38.4940),
+    "ሆለታ ኢንዱስትሪ / አምቦ መስመር": (9.0560, 38.4850),
+    "ሆለታ ወደ አዲስ አበባ መውጫ": (9.0600, 38.5220),
+
+    # --- ሱሉልታ ውስጥ ያሉ ሰፈሮች ---
+    "ሱሉልታ": (9.1850, 38.7450),
+    "ሱሉልታ ማዕከል": (9.1830, 38.7460),
+    "ሱሉልታ (140)": (9.1720, 38.7480),
+    "ሱሉልታ (ሚዛን)": (9.1920, 38.7420),
+    "ሱሉልታ ጫንጮ መስመር": (9.2050, 38.7380),
+
+    # --- ለገጣፎ ውስጥ ያሉ ሰፈሮች ---
     "ለገጣፎ": (9.0650, 38.9450),
     "ለገጣፎ ማዕከል": (9.0680, 38.9480),
     "ለገጣፎ ሲዳ / ኮንዶሚኒየም": (9.0580, 38.9380),
+    "ለገጣፎ ድድ / ለገዳዲ": (9.0740, 38.9560),
+
+    # --- ሰንዳፋ ውስጥ ያሉ ሰፈሮች ---
     "ሰንዳፋ": (9.1520, 39.0250),
-    "ሱሉልታ": (9.1850, 38.7450),
-    "ሱሉልታ (140)": (9.1720, 38.7480),
-    "ሱሉልታ (ሚዛን)": (9.1920, 38.7420),
+    "ሰንዳፋ ማዕከል": (9.1540, 39.0230),
+    "ሰንዳፋ በኬ": (9.1460, 39.0320),
+
+    # --- ሌሎች አጎራባች ከተሞች ---
     "ጎሐ ጽዮን": (9.6150, 38.2350),
     "ዓለም ገና": (8.9320, 38.5850),
     "ሰበታ": (8.9350, 38.6180),
@@ -199,7 +225,7 @@ GPS_LOCATIONS = {
 def fetch_live_gps(place_name):
     """በዝርዝሩ ውስጥ ያልተገኘ ቦታ ሲጻፍ ከ OpenStreetMap (Nominatim) የጂፒኤስ መጋጠሚያ ያመጣል"""
     try:
-        headers = {"User-Agent": "DispatchTrackerApp/3.0 (ethiopia-logistics)"}
+        headers = {"User-Agent": "DispatchTrackerApp/4.0 (ethiopia-logistics)"}
         q = urllib.parse.quote(f"{place_name.strip()}, Ethiopia")
         url = f"https://nominatim.openstreetmap.org/search?q={q}&format=json&limit=1"
         resp = requests.get(url, headers=headers, timeout=5)
@@ -223,10 +249,6 @@ def haversine_km(coord1, coord2):
     return round(R * c * 1.25, 2)
 
 def compute_nearest_neighbor_tour(origin_name, origin_coord, stops_dict):
-    """
-    ከመነሻው ተነስቶ፣ ከደረሰበት ቦታ ወደሚቀጥለው በጣም ቅርብ ቦታ እየሄደ (Point-to-Point Nearest Neighbor)
-    የጉዞ / የማውረጃ ቅደም ተከተል ያወጣል።
-    """
     remaining = list(stops_dict.keys())
     current_name = origin_name
     current_coord = origin_coord
@@ -365,7 +387,7 @@ c_a1, c_a2 = st.columns(2)
 with c_a1:
     p_from = st.selectbox("የመነሻ ቦታ:", all_gps_places, index=all_gps_places.index("AMG Holdings - Gelan") if "AMG Holdings - Gelan" in all_gps_places else 0, key="gps_from")
 with c_a2:
-    default_to_idx = all_gps_places.index("ቢሾፍቱ ባቦጋያ") if "ቢሾፍቱ ባቦጋያ" in all_gps_places else 1
+    default_to_idx = all_gps_places.index("ሆለታ ማዕከል") if "ሆለታ ማዕከል" in all_gps_places else 1
     p_to = st.selectbox("የመድረሻ ቦታ:", all_gps_places, index=default_to_idx, key="gps_to")
 
 leg_dist = haversine_km(GPS_LOCATIONS[p_from], GPS_LOCATIONS[p_to])
@@ -381,8 +403,8 @@ st.markdown("---")
 st.title("🗺️ የቀጥታ የጂፒኤስ መፈለጊያ እና የ Google Maps ቀጥታ ሊንክ")
 
 place_query = st.text_input(
-    "የሰፈር ወይም የከተማ ስም ያስገቡ (ለምሳሌ፦ ቢሾፍቱ ባቦጋያ፣ ዱከም ኢንዱስትሪ ዞን፣ ቡራዩ ገፈርሳ፣ ለገጣፎ ሲዳ፣ ጎሐ ጽዮን፣ አምቦ):",
-    placeholder="ለምሳሌ፦ Bishoftu Babogaya ወይም Burayu Gefersa"
+    "የሰፈር ወይም የከተማ ስም ያስገቡ (ለምሳሌ፦ ሆለታ ማዕከል፣ ቡራዩ ገፈርሳ፣ ዱከም ኢንዱስትሪ ዞን፣ ቢሾፍቱ ባቦጋያ፣ ሱሉልታ ጫንጮ፣ ለገጣፎ ሲዳ፣ ሰንዳፋ):",
+    placeholder="ለምሳሌ፦ Holeta Ethiopia ወይም Burayu Gefersa"
 )
 
 if place_query.strip():
@@ -397,5 +419,4 @@ if place_query.strip():
         st.write(f"ኬክሮስ እና ኬንትሮስ (Lat, Lon): `{lat}, {lon}`")
         st.map(pd.DataFrame({"lat": [float(lat)], "lon": [float(lon)]}))
     else:
-        st.info("ℹ️ በ OpenStreetMap ውስጥ ዝርዝር ባይገኝም፣ ከላይ ያለውን የ **Google Maps ሊንክ** ተጭነው ማየት ይችላሉ።") 
-        
+        st.info("ℹ️ በ OpenStreetMap ውስጥ ዝርዝር ባይገኝም፣ ከላይ ያለውን የ **Google Maps ሊንክ** ተጭነው ማየት ይችላሉ።")
