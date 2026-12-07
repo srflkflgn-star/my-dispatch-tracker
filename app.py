@@ -348,7 +348,7 @@ GPS_LOCATIONS = load_gps_locations()
 @st.cache_data(show_spinner=False)
 def fetch_live_gps(place_name):
     try:
-        headers = {"User-Agent": "DispatchTrackerApp/5.2 (ethiopia-logistics)"}
+        headers = {"User-Agent": "DispatchTrackerApp/5.3 (ethiopia-logistics)"}
         q = urllib.parse.quote(f"{place_name.strip()}, Ethiopia")
         url = f"https://nominatim.openstreetmap.org/search?q={q}&format=json&limit=1"
         resp = requests.get(url, headers=headers, timeout=5)
@@ -395,7 +395,7 @@ def compute_nearest_neighbor_tour(origin_name, origin_coord, stops_dict):
         source_tag = stops_dict[best_stop]["source"]
         tour_rows.append({
             "ቅደም ተከተል": step_num,
-            "የጉዞ መስመር": f"{current_name} ➔ {best_stop}",
+            "የጉዞ መስመር": f"{current_name} -> {best_stop}",
             "መድረሻ ሰፈር / ከተማ": best_stop,
             "ርቀት ከቀዳሚው (ኪ.ሜ)": best_leg_km,
             "ድምር ርቀት ከመነሻ (ኪ.ሜ)": cumulative_km,
@@ -430,7 +430,7 @@ def match_or_lookup_place(query_text, choices):
 all_gps_places = sorted(list(GPS_LOCATIONS.keys()))
 
 st.markdown("---")
-st.title("📍 የጂፒኤስ ተከታታይ የማውረጃ እና የመጫኛ ቅደም ተከተል (Nearest Neighbor & LIFO)")
+st.title("የጂፒኤስ ተከታታይ የማውረጃ እና የመጫኛ ቅደም ተከተል (Nearest Neighbor & LIFO)")
 
 col_o1, col_o2 = st.columns([1, 2])
 with col_o1:
@@ -459,23 +459,23 @@ if typed_stops.strip():
             unmatched_tokens.append(tok)
 
     if unmatched_tokens:
-        st.warning(f"⚠️ እነዚህ ስሞች በጂፒኤስ ዝርዝርም ሆነ በቀጥታ ጂፒኤስ ፍለጋ አልተገኙም፦ `{', '.join(unmatched_tokens)}`")
+        st.warning(f"እነዚህ ስሞች በጂፒኤስ ዝርዝርም ሆነ በቀጥታ ጂፒኤስ ፍለጋ አልተገኙም፦ {', '.join(unmatched_tokens)}")
 
     if stops_dict:
         origin_coord = GPS_LOCATIONS[selected_origin]
         tour_list = compute_nearest_neighbor_tour(selected_origin, origin_coord, stops_dict)
         tour_df = pd.DataFrame(tour_list)
 
-        st.success("✅ አንዱ ቦታ ካለቀ ወደሚቀርበው ቅርብ ቦታ እየሄደ የተሰላ የማውረጃ ቅደም ተከተል፦")
-        chain_text = f"**{selected_origin}** ➔ " + " ➔ ".join(
+        st.success("አንዱ ቦታ ካለቀ ወደሚቀርበው ቅርብ ቦታ እየሄደ የተሰላ የማውረጃ ቅደም ተከተል፦")
+        chain_text = f"**{selected_origin}** -> " + " -> ".join(
             [f"**{row['መድረሻ ሰፈር / ከተማ']}** (+{row['ርቀት ከቀዳሚው (ኪ.ሜ)']} ኪ.ሜ)" for row in tour_list]
         )
-        st.markdown(f"🚚 **የጉዞ ሰንሰለት:** {chain_text}")
+        st.markdown(f"**የጉዞ ሰንሰለት:** {chain_text}")
 
         display_tour_df = tour_df.drop(columns=["_lat", "_lon"])
         st.dataframe(display_tour_df, use_container_width=True, hide_index=True)
 
-        st.markdown("#### 🏗️ የመጋዘን የመጫኛ ቅደም ተከተል (LIFO — ዘግይቶ የሚወርደው መጀመሪያ በውስጥ ይጫናል):")
+        st.markdown("#### የመጋዘን የመጫኛ ቅደም ተከተል (LIFO — ዘግይቶ የሚወርደው መጀመሪያ በውስጥ ይጫናል):")
         lifo_rows = []
         reversed_tour = list(reversed(tour_list))
         for idx, item in enumerate(reversed_tour, start=1):
@@ -494,11 +494,11 @@ if typed_stops.strip():
         map_points = [{"lat": origin_coord[0], "lon": origin_coord[1]}]
         for r in tour_list:
             map_points.append({"lat": r["_lat"], "lon": r["_lon"]})
-        st.markdown("#### 🗺️ የመድረሻ ቦታዎች የጂፒኤስ ካርታ")
+        st.markdown("#### የመድረሻ ቦታዎች የጂፒኤስ ካርታ")
         st.map(pd.DataFrame(map_points))
 
 st.markdown("---")
-st.title("🛣️ የሰፈሮች እና አካባቢዎች የጂፒኤስ ርቀት ማስያዣ")
+st.title("የሰፈሮች እና አካባቢዎች የጂፒኤስ ርቀት ማስያዣ")
 
 c_a1, c_a2 = st.columns(2)
 with c_a1:
@@ -508,13 +508,13 @@ with c_a2:
     p_to = st.selectbox("የመድረሻ ቦታ:", all_gps_places, index=default_to_idx, key="gps_to")
 
 leg_dist = haversine_km(GPS_LOCATIONS[p_from], GPS_LOCATIONS[p_to])
-st.info(f"📏 ከ **{p_from}** (`{GPS_LOCATIONS[p_from][0]:.4f}, {GPS_LOCATIONS[p_from][1]:.4f}`) እስከ **{p_to}** (`{GPS_LOCATIONS[p_to][0]:.4f}, {GPS_LOCATIONS[p_to][1]:.4f}`) ግምታዊ የመንገድ ርቀት: **{leg_dist}} ኪ.ሜ**")
+st.info(f"ከ **{p_from}** ({GPS_LOCATIONS[p_from][0]:.4f}, {GPS_LOCATIONS[p_from][1]:.4f}) እስከ **{p_to}** ({GPS_LOCATIONS[p_to][0]:.4f}, {GPS_LOCATIONS[p_to][1]:.4f}) ግምታዊ የመንገድ ርቀት: **{leg_dist} ኪ.ሜ**")
 
-with st.expander(f"📋 በጂፒኤስ ዝርዝር ውስጥ የተካተቱ ሁሉንም ({len(all_gps_places)}) ሰፈሮች እና አካባቢዎች ይመልከቱ"):
+with st.expander(f"በጂፒኤስ ዝርዝር ውስጥ የተካተቱ ሁሉንም ({len(all_gps_places)}) ሰፈሮች እና አካባቢዎች ይመልከቱ"):
     st.write(", ".join(all_gps_places))
 
 st.markdown("---")
-st.title("🗺️ የቀጥታ የጂፒኤስ መፈለጊያ እና የ Google Maps ቀጥታ ሊንክ")
+st.title("የቀጥታ የጂፒኤስ መፈለጊያ እና የ Google Maps ቀጥታ ሊንክ")
 
 place_query = st.text_input(
     "የሰፈር ወይም የከተማ ስም ያስገቡ (ለምሳሌ፦ ለቡ መብራት ሀይል፣ አብነት አደባባይ፣ ኳስ ሜዳ፣ ለገ ጣፎ):",
@@ -524,17 +524,13 @@ place_query = st.text_input(
 if place_query.strip():
     encoded_query = urllib.parse.quote(place_query.strip())
     gmaps_search_url = f"https://www.google.com/maps/search/?api=1&query={encoded_query}"
-    st.markdown(f"### 🔗 [በ Google Maps ላይ '{place_query.strip()}' ለመክፈት እዚህ ይጫኑ]({gmaps_search_url})")
+    st.markdown(f"### [በ Google Maps ላይ '{place_query.strip()}' ለመክፈት እዚህ ይጫኑ]({gmaps_search_url})")
 
     live_res = fetch_live_gps(place_query.strip())
     if live_res:
         lat, lon, display_name = live_res
-        st.success(f"📍 የተገኘ የጂፒኤስ መገኛ (OpenStreetMap): **{display_name}**")
-        st.write(f"ኬክሮስ እና ኬንትሮስ (Lat, Lon): `{lat}, {lon}`")
+        st.success(f"የተገኘ የጂፒኤስ መገኛ (OpenStreetMap): **{display_name}**")
+        st.write(f"ኬክሮስ እና ኬንትሮስ (Lat, Lon): {lat}, {lon}")
         st.map(pd.DataFrame({"lat": [float(lat)], "lon": [float(lon)]}))
     else:
-        st.info("ℹ️ በ OpenStreetMap ውስጥ ዝርዝር ባይገኝም፣ ከላይ ያለውን የ **Google Maps ሊንክ** ተጭነው ማየት ይችላሉ።")
-    
-    
-    
-        
+        st.info("በ OpenStreetMap ውስጥ ዝርዝር ባይገኝም፣ ከላይ ያለውን የ Google Maps ሊንክ ተጭነው ማየት ይችላሉ።")
